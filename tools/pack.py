@@ -36,7 +36,8 @@ with zipfile.ZipFile(out) as z:
                 "HarKey/.gitattributes",
                 "HarKey/scripts/build-ipa.sh",
                 "HarKey/project.yml",
-                "HarKey/Keyboard/Resources/pinyin.txt",
+                "HarKey/Keyboard/Resources/pyidx.txt",
+                "HarKey/Keyboard/Resources/abbrev.txt",
                 "HarKey/Support/Keyboard-Info.plist",
                 "HarKey/App/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png"]:
         print(("OK   " if key in names else "MISS "), key)

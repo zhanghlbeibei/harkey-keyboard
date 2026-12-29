@@ -14,6 +14,10 @@ fi
 
 xcodegen generate --spec project.yml
 
+# 构建号用时间戳：iOS 会缓存键盘扩展，版本号不变时覆盖安装经常还是旧键盘
+BUILD_NUMBER="${HARKEY_BUILD_NUMBER:-$(date -u +%Y%m%d%H%M)}"
+echo "构建号：$BUILD_NUMBER"
+
 xcodebuild \
   -project "$APP_NAME.xcodeproj" \
   -scheme "$APP_NAME" \
@@ -21,6 +25,7 @@ xcodebuild \
   -sdk iphoneos \
   -destination 'generic/platform=iOS' \
   -derivedDataPath build \
+  CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
   CODE_SIGNING_ALLOWED=NO \
   CODE_SIGNING_REQUIRED=NO \
   CODE_SIGN_IDENTITY="" \
@@ -53,4 +58,5 @@ cp -R "$APP" Payload/
 zip -qr "$APP_NAME-unsigned.ipa" Payload
 
 echo "IPA 大小：$(du -h "$APP_NAME-unsigned.ipa" | cut -f1)"
+echo "构建号：$BUILD_NUMBER"
 echo "完成: $(pwd)/$APP_NAME-unsigned.ipa"

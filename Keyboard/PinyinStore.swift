@@ -13,9 +13,9 @@ final class PinyinStore {
     private var offsets: [Int] = []
     private(set) var isLoaded = false
 
-    func load() {
+    func load(resource: String = "pinyin") {
         guard !isLoaded else { return }
-        guard let url = Bundle(for: PinyinStore.self).url(forResource: "pinyin", withExtension: "txt"),
+        guard let url = Bundle(for: PinyinStore.self).url(forResource: resource, withExtension: "txt"),
               let d = try? Data(contentsOf: url, options: .mappedIfSafe) else {
             return
         }

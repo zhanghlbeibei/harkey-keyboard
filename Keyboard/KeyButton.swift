@@ -1,5 +1,22 @@
 import UIKit
 
+/// 按键触感：每按一下轻震一次（原生键盘的手感一半来自这个）
+enum KeyHaptics {
+    static var enabled = true
+    private static let generator = UIImpactFeedbackGenerator(style: .light)
+
+    static func prepare() {
+        guard enabled else { return }
+        generator.prepare()
+    }
+
+    static func fire() {
+        guard enabled else { return }
+        generator.impactOccurred()
+        generator.prepare()
+    }
+}
+
 /// 单个按键：扁平卡片样式（白键 / 蓝灰功能键）、按下变暗、删除键长按连发、部分键支持长按
 final class KeyButton: UIControl {
 
@@ -12,6 +29,9 @@ final class KeyButton: UIControl {
     private let iconView = UIImageView()
 
     private var style: KeyStyle = .letter
+
+    /// 供外部判断键面样式是否需要重建（例如回车键要在 .send 时变成实心蓝）
+    var currentStyle: KeyStyle { style }
     private var highlightedState = false
     private var repeatInitialTimer: Timer?
     private var repeatTimer: Timer?
@@ -55,7 +75,7 @@ final class KeyButton: UIControl {
         switch spec.style {
         case .letter:
             baseFont = 19
-        case .function, .plain:
+        case .function, .plain, .primary:
             baseFont = 18
         }
         let fontSize = spec.fontSize > 0 ? spec.fontSize : baseFont
@@ -108,16 +128,30 @@ final class KeyButton: UIControl {
         switch style {
         case .letter:
             backgroundColor = Theme.letterKey
+            layer.borderWidth = 0.5
+            titleView.textColor = Theme.keyText
+            subLabelView.textColor = Theme.secondaryText
+            iconView.tintColor = Theme.keyText
         case .function:
             backgroundColor = Theme.functionKey
+            layer.borderWidth = 0.5
+            titleView.textColor = Theme.keyText
+            subLabelView.textColor = Theme.secondaryText
+            iconView.tintColor = Theme.keyText
+        case .primary:
+            backgroundColor = Theme.primaryKey
+            layer.borderWidth = 0
+            titleView.textColor = Theme.primaryText
+            subLabelView.textColor = Theme.primaryText
+            iconView.tintColor = Theme.primaryText
         case .plain:
             backgroundColor = .clear
+            layer.borderWidth = 0
+            titleView.textColor = Theme.keyText
+            subLabelView.textColor = Theme.secondaryText
+            iconView.tintColor = Theme.keyText
         }
-        layer.borderWidth = (style == .plain) ? 0 : 0.5
         layer.borderColor = Theme.keyBorder.resolvedColor(with: traitCollection).cgColor
-        titleView.textColor = Theme.keyText
-        subLabelView.textColor = Theme.secondaryText
-        iconView.tintColor = Theme.keyText
     }
 
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
@@ -144,6 +178,7 @@ final class KeyButton: UIControl {
         super.touchesBegan(touches, with: event)
         highlightedState = true
         applyHighlight()
+        KeyHaptics.fire()
         longPressFired = false
 
         if onLongPress != nil {
@@ -193,7 +228,7 @@ final class KeyButton: UIControl {
     }
 
     private func applyHighlight() {
-        alpha = highlightedState ? 0.7 : 1.0
+        alpha = highlightedState ? 0.72 : 1.0
     }
 
     // MARK: - 计时器
