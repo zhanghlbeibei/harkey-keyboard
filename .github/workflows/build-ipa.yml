@@ -7,8 +7,11 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14
-    timeout-minutes: 30
+    # 注意：macos-14 在当前账号下已不被支持（The configuration 'macos-14-arm64-us-default'
+    # is not supported）；-large 大规格机型需要付费额度，会报 spending limit。
+    # 实测 macos-15 / macos-26 / macos-latest 都可免费用，这里固定 macos-15（Xcode 16.x）。
+    runs-on: macos-15
+    timeout-minutes: 40
 
     steps:
       - name: Checkout
