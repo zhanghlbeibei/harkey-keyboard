@@ -1,0 +1,24 @@
+# Codemagic 打包未签名 IPA
+# 用法：Codemagic 后台 Add application -> 选这个仓库 -> 它自动读根目录的 codemagic.yaml -> Start new build
+# 个人账号每月 250 分钟免费 macOS M2 机器，单次构建约 3-6 分钟
+# 构建逻辑和 GitHub Actions 完全一致，都调 scripts/build-ipa.sh
+workflows:
+  harkey-unsigned-ipa:
+    name: HarKey 未签名 IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      xcode: latest
+      vars:
+        LANG: en_US.UTF-8
+    scripts:
+      - name: Install XcodeGen
+        script: |
+          set -e
+          command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
+      - name: Build and package unsigned IPA
+        script: |
+          set -e
+          bash scripts/build-ipa.sh
+    artifacts:
+      - HarKey-unsigned.ipa

@@ -1,0 +1,10 @@
+// 构建产物
+build/
+DerivedData/
+*.ipa
+Payload/
+.DS_Store
+xcuserdata/
+*.xcworkspace/xcuserdata/
+# XcodeGen 生成的工程文件（每次构建重新生成）
+HarKey.xcodeproj/

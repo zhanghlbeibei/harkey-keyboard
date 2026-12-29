@@ -1,0 +1,30 @@
+name: Build unsigned IPA
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
+
+      # 构建 + 校验扩展嵌入 + 打包 IPA 都在 scripts/build-ipa.sh 里，
+      # Codemagic 和 Azure Pipelines 调的是同一个脚本，改一处三处都生效
+      - name: Build and package (no codesign)
+        run: bash scripts/build-ipa.sh
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: HarKey-unsigned-ipa
+          path: HarKey-unsigned.ipa
+          retention-days: 30

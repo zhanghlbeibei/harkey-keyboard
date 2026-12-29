@@ -1,0 +1,29 @@
+# Azure Pipelines 打包未签名 IPA
+# 用法：Azure DevOps -> Pipelines -> New pipeline -> 选仓库 -> Existing Azure Pipelines YAML file -> /azure-pipelines.yml -> Run
+# 私有项目免费 1800 分钟/月、单次最长 60 分钟；macOS 机器有倍率，够跑十几次
+# 构建逻辑和 GitHub Actions 完全一致，都调 scripts/build-ipa.sh
+trigger:
+  branches:
+    include:
+      - main
+      - master
+pr: none
+
+pool:
+  vmImage: macOS-14
+
+steps:
+  - checkout: self
+
+  - bash: |
+      set -e
+      command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
+    displayName: Install XcodeGen
+
+  - bash: |
+      set -e
+      bash scripts/build-ipa.sh
+    displayName: Build and package unsigned IPA
+
+  - publish: HarKey-unsigned.ipa
+    artifact: HarKey-unsigned-ipa

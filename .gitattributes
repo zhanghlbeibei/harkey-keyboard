@@ -1,0 +1,11 @@
+# 从 Windows 推上去时统一成 LF，否则 build-ipa.sh 会报 $'\r': command not found
+*.sh    text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+*.swift text eol=lf
+*.plist text eol=lf
+*.md    text eol=lf
+*.py    text eol=lf
+*.txt   text eol=lf
+*.png   binary
+*.jpg   binary
